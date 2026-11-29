@@ -61,7 +61,6 @@ puppeteer.use(StealthPlugin());
     // IMPORTANT: page must be OUTSIDE try/catch
     const page = (await browser.pages())[0];
 
-
     for (day = 0; day < 7; day++) {
         try {
 
@@ -72,7 +71,7 @@ puppeteer.use(StealthPlugin());
 
             console.log(matrix[day]);
 
-            const FILE_PATH = getArg('file', filepath + 'day' + day + '.mp4');
+            const FILE_PATH = getArg('file', filepath + 'videofile' + day + '.mp4');
             const TITLE = matrix[day].title;
             const DESCRIPTION = matrix[day].description;
 

@@ -69,7 +69,8 @@ async function downloadViaPuppeteer(page, url, filepath) {
         imgCount = 0; // ONLY COPIES
         for (let scene = 0; scene < 1; scene++) {
             //for (let scene = 0; scene < matrix.scenes.length; scene++) {
-            for (let v = 0; v < matrix.scenes[scene].shots.length; v++) {
+            //for (let v = 0; v < matrix.scenes[scene].shots.length; v++) {
+            for (let v = 0; v < 7; v++) {
                 console.log(imgCount);
                 console.log('***');
                 console.log(files[imgCount]);
@@ -77,8 +78,8 @@ async function downloadViaPuppeteer(page, url, filepath) {
                 imgCount++;
                 frameCount++;
                 const shot = getRandomCinematicShot();
-                let currentPrompt = `${shot} - sound: no music just natural background noises`;
-                //let currentPrompt = matrix.scenes[scene].shots[v].description + ' ' + matrix.scenes[scene].shots[v].action;
+                //let currentPrompt = `${shot} - sound: no music just natural background noises`;
+                let currentPrompt = matrix[v].description;
                 console.log(currentPrompt);
 
                 // ---------------------------------------------------------
@@ -149,7 +150,7 @@ async function downloadViaPuppeteer(page, url, filepath) {
                 console.log("Injected prompt:", currentPrompt);
 
                 await page.waitForSelector('button');
-                await page.locator('xpath=//button[normalize-space()="8 seconds"]').click();
+                //await page.locator('xpath=//button[normalize-space()="8 seconds"]').click();
 
                 // ---------------------------------------------------------
                 // CLICK DONE
