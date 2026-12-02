@@ -429,7 +429,7 @@ function createTitleWithHashtags(data) {
 // ---------------------------------------------------------
 // GENERATOR
 // ---------------------------------------------------------
-const generateDroneBatch = (count = 7) => {
+const generateDroneBatch = (count = 8) => {
   const results = [];
 
   for (let i = 0; i < count; i++) {
@@ -477,7 +477,7 @@ const generateDroneBatch = (count = 7) => {
 // ZSKY FLOW EXPORT
 // Creates exactly 7 prompt nodes and 7 video nodes.
 // ---------------------------------------------------------
-const generateZskyFlow = (prompts, nodeCount = 7) => {
+const generateZskyFlow = (prompts, nodeCount = 8) => {
   const nodes = [];
   const edges = [];
 
@@ -549,14 +549,14 @@ const count = Number.isFinite(parsedCount) && parsedCount > 0
 // Generate enough prompts for both outputs.
 // ZSky always receives exactly 7 prompts.
 const generatedPrompts = generateDroneBatch(
-  Math.max(count, 7)
+  Math.max(count, 8)
 );
 
 // YouTube output uses the requested count.
 const youtubePrompts = generatedPrompts.slice(0, count);
 
 // ZSky output always uses 7 prompts.
-const zskyPrompts = generatedPrompts.slice(0, 7);
+const zskyPrompts = generatedPrompts.slice(0, 8);
 
 // Build JSON.
 const youtubeOutput = JSON.stringify(
@@ -566,7 +566,7 @@ const youtubeOutput = JSON.stringify(
 );
 
 const zskyOutput = JSON.stringify(
-  generateZskyFlow(zskyPrompts, 7),
+  generateZskyFlow(zskyPrompts, 8),
   null,
   2
 );

@@ -1,531 +1,278 @@
 /**
- * PromptForge: Worldwide Wild Animal Generator CLI
- * Specializing in wildlife from every continent and major habitat.
+ * PromptForge: Aerial Drone Wildlife Generator CLI
+ * Specializing in cinematic aerial footage of wild animals
+ * in their natural habitats.
  *
- * Usage:
- *   node prompts_animals_world.js
- *   node prompts_animals_world.js 100
- *
- * Output: matrix.json
+ * Usage: node prompts_drone_wildlife_hashtags.js [count]
  */
 
 const fs = require('fs');
 const path = require('path');
 
 // ---------------------------------------------------------
-// WORLDWIDE ECOLOGICAL GROUPS
+// WILDLIFE GROUPS
+// Behaviors, habitats and lighting are kept per group so that
+// every random combination stays believable.
 // ---------------------------------------------------------
+const animal = (name, tag) => ({ name, tag });
+
+const LAND_LIGHTING = [
+  'warm golden-hour sunlight with long natural shadows',
+  'soft sunrise light with delicate atmospheric haze',
+  'bright natural daylight with accurate colors and clear visibility',
+  'overcast cinematic light with soft shadows and muted contrast',
+  'sunlight breaking through clouds onto the landscape',
+  'warm late-afternoon light outlining the animals'
+];
+
 const ECOLOGICAL_GROUPS = [
   {
-    label: 'African Savannah Wildlife',
+    label: 'African Savanna',
+    habitatTag: '#Savanna',
     species: [
-      'African Lion (Panthera leo)',
-      'African Elephant (Loxodonta africana)',
-      'Leopard (Panthera pardus)',
-      'Cheetah (Acinonyx jubatus)',
-      'Spotted Hyena (Crocuta crocuta)',
-      'African Wild Dog (Lycaon pictus)',
-      'Giraffe (Giraffa camelopardalis)',
-      'Plains Zebra (Equus quagga)',
-      'White Rhinoceros (Ceratotherium simum)',
-      'Hippopotamus (Hippopotamus amphibius)',
-      'Warthog (Phacochoerus africanus)',
-      'Meerkat (Suricata suricatta)',
-      'Cape Buffalo (Syncerus caffer)',
-      'Secretary Bird (Sagittarius serpentarius)',
-      'Ostrich (Struthio camelus)'
+      animal('African elephant herd with young calves', '#Elephants'),
+      animal('pride of African lions', '#Lions'),
+      animal('tower of giraffes', '#Giraffes'),
+      animal('large herd of plains zebras', '#Zebras'),
+      animal('solitary cheetah', '#Cheetah'),
+      animal('white rhinoceros mother with her calf', '#Rhino'),
+      animal('herd of African buffalo', '#Buffalo'),
+      animal('migrating wildebeest herd', '#Wildebeest')
     ],
     behaviors: [
-      'stalking prey through tall golden grass',
-      'walking slowly across the open savannah',
-      'hunting with focused attention',
-      'drinking at a natural watering hole',
-      'running powerfully across the plains',
-      'grazing peacefully in a large herd',
-      'interacting naturally with its young',
-      'watching the surrounding landscape alertly',
-      'dust bathing beneath the afternoon sun',
-      'moving through dry grass as dust rises around its feet'
+      'walking calmly across open grassland',
+      'moving steadily toward a waterhole',
+      'resting and watching the surroundings',
+      'traveling along a well-worn natural trail',
+      'pausing to look toward the distant horizon'
     ],
     habitats: [
-      'vast African savannah with scattered acacia trees',
-      'golden grasslands of the Serengeti',
-      'African riverbank surrounded by wild vegetation',
-      'dry plains beneath distant mountains',
-      'sunlit African woodland',
-      'natural watering hole in the African wilderness'
+      'golden savanna dotted with acacia trees',
+      'open grassland stretching to the horizon',
+      'dry season plains around a natural waterhole',
+      'green rainy season savanna with scattered shrubs'
+    ],
+    lighting: LAND_LIGHTING
+  },
+
+  {
+    label: 'Northern Forests',
+    habitatTag: '#Forest',
+    species: [
+      animal('grizzly bear mother with two cubs', '#GrizzlyBear'),
+      animal('gray wolf pack', '#Wolves'),
+      animal('bull moose with broad antlers', '#Moose'),
+      animal('herd of elk', '#Elk'),
+      animal('solitary Eurasian lynx', '#Lynx'),
+      animal('American black bear', '#BlackBear')
+    ],
+    behaviors: [
+      'walking steadily through a broad forest clearing',
+      'following the edge of a shallow river',
+      'wading carefully across a shallow stream',
+      'pausing alertly before continuing forward',
+      'emerging slowly from the tree line'
+    ],
+    habitats: [
+      'evergreen wilderness with a winding river',
+      'misty forest clearing surrounded by tall conifers',
+      'autumn valley with colorful vegetation',
+      'remote lakeshore bordered by dense northern forest'
+    ],
+    lighting: [...LAND_LIGHTING, 'soft morning mist drifting through the trees']
+  },
+
+  {
+    label: 'Arctic Wildlife',
+    habitatTag: '#Arctic',
+    species: [
+      animal('polar bear mother with her cub', '#PolarBear'),
+      animal('solitary Arctic fox in its white winter coat', '#ArcticFox'),
+      animal('Arctic wolf pack', '#ArcticWolf'),
+      animal('muskox herd with thick shaggy coats', '#Muskox')
+    ],
+    behaviors: [
+      'walking slowly across the snow',
+      'traveling in a steady line and leaving fresh tracks',
+      'pausing to scan the frozen horizon',
+      'resting while light snow drifts past'
+    ],
+    habitats: [
+      'vast snow-covered Arctic tundra',
+      'windswept frozen plain with distant icy hills',
+      'snowy Arctic coastline beside broken sea ice'
+    ],
+    lighting: [
+      'soft low winter sunlight across the snow',
+      'pale pink polar twilight',
+      'overcast Arctic light with gentle shadows',
+      'clear crisp daylight with detailed snow texture'
     ]
   },
 
   {
-    label: 'Asian Wildlife',
+    label: 'Mountain Wildlife',
+    habitatTag: '#Mountains',
     species: [
-      'Bengal Tiger (Panthera tigris tigris)',
-      'Snow Leopard (Panthera uncia)',
-      'Asian Elephant (Elephas maximus)',
-      'Giant Panda (Ailuropoda melanoleuca)',
-      'Red Panda (Ailurus fulgens)',
-      'Orangutan (Pongo)',
-      'Gibbon (Hylobatidae)',
-      'Macaque Monkey (Macaca)',
-      'Indian Rhinoceros (Rhinoceros unicornis)',
-      'Sloth Bear (Melursus ursinus)',
-      'Golden Snub-nosed Monkey (Rhinopithecus roxellana)',
-      'Komodo Dragon (Varanus komodoensis)',
-      'King Cobra (Ophiophagus hannah)',
-      'Malayan Tapir (Tapirus indicus)',
-      'Clouded Leopard (Neofelis nebulosa)'
+      animal('solitary snow leopard', '#SnowLeopard'),
+      animal('group of Alpine ibex with curved horns', '#Ibex'),
+      animal('herd of bighorn sheep', '#BighornSheep'),
+      animal('herd of mountain goats', '#MountainGoats')
     ],
     behaviors: [
-      'moving stealthily through dense vegetation',
-      'climbing a tree in search of food',
-      'foraging naturally among fallen leaves',
-      'walking along a remote mountain trail',
-      'resting beneath the shade of tropical trees',
-      'crossing a shallow forest stream',
-      'searching the forest floor for insects',
-      'interacting naturally with members of its group',
-      'emerging slowly from the forest shadows',
-      'looking alertly toward a distant sound'
+      'moving sure-footedly along a rocky ridge',
+      'climbing steadily across a steep slope',
+      'standing alertly on a rocky outcrop',
+      'resting on a sheltered mountain ledge'
     ],
     habitats: [
-      'tropical forests of Southeast Asia',
-      'bamboo forests of southwestern China',
-      'Indian jungle beside a winding river',
-      'Himalayan mountain wilderness',
-      'mist-covered forests of Borneo',
-      'remote Indonesian island woodland',
-      'dense Himalayan foothill vegetation'
-    ]
+      'rugged high-altitude cliffs with patches of snow',
+      'steep rocky slopes above a deep valley',
+      'remote mountain ridges fading into atmospheric haze'
+    ],
+    lighting: LAND_LIGHTING
   },
 
   {
-    label: 'North American Wildlife',
+    label: 'Asian Jungle and Grassland',
+    habitatTag: '#Jungle',
     species: [
-      'American Black Bear (Ursus americanus)',
-      'Grizzly Bear (Ursus arctos horribilis)',
-      'Gray Wolf (Canis lupus)',
-      'North American Cougar (Puma concolor)',
-      'American Bison (Bison bison)',
-      'Moose (Alces alces)',
-      'White-tailed Deer (Odocoileus virginianus)',
-      'American Alligator (Alligator mississippiensis)',
-      'Bald Eagle (Haliaeetus leucocephalus)',
-      'Raccoon (Procyon lotor)',
-      'North American Beaver (Castor canadensis)',
-      'Coyote (Canis latrans)',
-      'Pronghorn (Antilocapra americana)',
-      'Canada Lynx (Lynx canadensis)',
-      'Snowshoe Hare (Lepus americanus)'
+      animal('solitary Bengal tiger', '#Tiger'),
+      animal('Asian elephant family', '#Elephants'),
+      animal('greater one-horned rhinoceros', '#Rhino'),
+      animal('herd of wild water buffalo', '#WaterBuffalo')
     ],
     behaviors: [
-      'foraging among fallen leaves',
-      'walking through a misty forest',
-      'running across an open meadow',
-      'hunting along a forest edge',
-      'swimming through a cold mountain river',
-      'climbing over fallen tree trunks',
-      'searching for food beneath the snow',
-      'standing alertly in tall grass',
-      'flying above a remote wilderness lake',
-      'moving cautiously through thick woodland'
+      'walking calmly through an open jungle clearing',
+      'wading slowly through a shallow river',
+      'following a riverbank through lush vegetation',
+      'emerging from tall grass into open view'
     ],
     habitats: [
-      'dense forests of the Pacific Northwest',
-      'Rocky Mountain wilderness',
-      'vast North American grasslands',
-      'Canadian boreal forest',
-      'Florida wetlands and cypress swamps',
-      'Alaskan tundra',
-      'snow-covered northern woodland',
-      'remote wilderness beside a glacial lake'
-    ]
+      'tropical lowland forest with an open riverbank',
+      'tall wet grassland bordered by dense jungle',
+      'lush floodplain with shallow pools'
+    ],
+    lighting: [...LAND_LIGHTING, 'hazy tropical sunlight above lush vegetation']
   },
 
   {
-    label: 'South American Wildlife',
+    label: 'Birds in Flight',
+    habitatTag: '#Birds',
     species: [
-      'Jaguar (Panthera onca)',
-      'Giant Anteater (Myrmecophaga tridactyla)',
-      'Capybara (Hydrochoerus hydrochaeris)',
-      'Giant Otter (Pteronura brasiliensis)',
-      'Three-toed Sloth (Bradypus)',
-      'Howler Monkey (Alouatta)',
-      'Spider Monkey (Ateles)',
-      'Tapir (Tapirus terrestris)',
-      'Harpy Eagle (Harpia harpyja)',
-      'Scarlet Macaw (Ara macao)',
-      'Toucan (Ramphastos)',
-      'Green Anaconda (Eunectes murinus)',
-      'Pink River Dolphin (Inia geoffrensis)',
-      'Black Caiman (Melanosuchus niger)',
-      'Maned Wolf (Chrysocyon brachyurus)'
+      animal('bald eagle', '#BaldEagle'),
+      animal('large flock of flamingos', '#Flamingos'),
+      animal('Andean condor with wings fully spread', '#Condor'),
+      animal('flock of sandhill cranes', '#Cranes'),
+      animal('flock of snow geese', '#SnowGeese'),
+      animal('group of great white pelicans', '#Pelicans')
     ],
     behaviors: [
-      'moving through dense rainforest undergrowth',
-      'swinging between branches high in the canopy',
-      'swimming through a winding tropical river',
-      'foraging for fruit among rainforest trees',
-      'resting on a branch above the forest floor',
-      'hunting quietly along a riverbank',
-      'grazing in a flooded grassland',
-      'climbing a moss-covered tree trunk',
-      'diving beneath the surface of dark water',
-      'emerging from the mist along a jungle trail'
+      'flying steadily with natural wingbeats',
+      'gliding smoothly on rising air currents',
+      'banking gently in a wide turn',
+      'flying low across the landscape'
     ],
+    // Broad habitats that avoid tying a species to the wrong region
     habitats: [
-      'Amazon rainforest floor',
-      'lush Amazonian riverbanks',
-      'Pantanal tropical wetlands',
-      'Brazilian Cerrado grasslands',
-      'Andean cloud forest',
-      'flooded rainforest beneath towering trees',
-      'remote South American jungle',
-      'misty tropical forest canopy'
-    ]
+      'open sky above a landscape within the species natural range',
+      'wide natural wetland or valley appropriate to the species',
+      'remote wilderness within the species natural range'
+    ],
+    lighting: LAND_LIGHTING
   },
 
   {
-    label: 'European Wildlife',
+    label: 'Ocean Giants',
+    habitatTag: '#Ocean',
     species: [
-      'Red Deer (Cervus elaphus)',
-      'European Brown Bear (Ursus arctos)',
-      'Eurasian Lynx (Lynx lynx)',
-      'Red Fox (Vulpes vulpes)',
-      'Gray Wolf (Canis lupus)',
-      'European Badger (Meles meles)',
-      'European Bison (Bison bonasus)',
-      'Wild Boar (Sus scrofa)',
-      'Alpine Ibex (Capra ibex)',
-      'Chamois (Rupicapra rupicapra)',
-      'European Otter (Lutra lutra)',
-      'Golden Eagle (Aquila chrysaetos)',
-      'European Hedgehog (Erinaceus europaeus)',
-      'Eurasian Beaver (Castor fiber)',
-      'Barn Owl (Tyto alba)'
+      animal('humpback whale mother with her calf', '#HumpbackWhale'),
+      animal('orca pod', '#Orcas'),
+      animal('large pod of dolphins', '#Dolphins'),
+      animal('whale shark', '#WhaleShark'),
+      animal('giant oceanic manta ray', '#MantaRay')
     ],
     behaviors: [
-      'walking through a quiet woodland',
-      'searching for food among autumn leaves',
-      'running through a wildflower meadow',
-      'climbing a rocky mountain slope',
-      'hunting at the edge of a forest',
-      'crossing a shallow woodland stream',
-      'grazing peacefully in an alpine meadow',
-      'emerging from dense undergrowth',
-      'flying silently over open countryside',
-      'standing alertly in the early morning mist'
+      'swimming gracefully just below the surface',
+      'traveling steadily through calm open water',
+      'turning slowly in a wide natural arc',
+      'cruising near the surface with clearly visible body shape'
     ],
     habitats: [
-      'ancient European deciduous forest',
-      'remote Alpine mountain wilderness',
-      'Scottish Highland moorland',
-      'Carpathian mountain woodland',
-      'European wetlands and riverbanks',
-      'snow-covered Scandinavian forest',
-      'sunlit Mediterranean scrubland',
-      'misty countryside meadow'
-    ]
-  },
-
-  {
-    label: 'Australian and Oceanian Wildlife',
-    species: [
-      'Red Kangaroo (Osphranter rufus)',
-      'Koala (Phascolarctos cinereus)',
-      'Common Wombat (Vombatus ursinus)',
-      'Platypus (Ornithorhynchus anatinus)',
-      'Dingo (Canis familiaris dingo)',
-      'Emu (Dromaius novaehollandiae)',
-      'Southern Cassowary (Casuarius casuarius)',
-      'Tasmanian Devil (Sarcophilus harrisii)',
-      'Quokka (Setonix brachyurus)',
-      'Saltwater Crocodile (Crocodylus porosus)',
-      'Frilled-neck Lizard (Chlamydosaurus kingii)',
-      'Laughing Kookaburra (Dacelo novaeguineae)',
-      'Sugar Glider (Petaurus breviceps)',
-      'Kiwi (Apteryx)',
-      'New Zealand Fur Seal (Arctocephalus forsteri)'
+      'clear deep blue open ocean',
+      'calm offshore water with visible color gradients',
+      'open water within the species natural range'
     ],
-    behaviors: [
-      'hopping across dry open ground',
-      'climbing a eucalyptus tree',
-      'foraging among native plants',
-      'walking through red desert dust',
-      'swimming in a clear freshwater stream',
-      'hunting beside a tropical river',
-      'moving through dense coastal vegetation',
-      'resting on a sun-warmed tree branch',
-      'searching the ground for insects',
-      'emerging from a hollow log'
-    ],
-    habitats: [
-      'vast Australian red desert',
-      'eucalyptus woodland',
-      'Australian tropical rainforest',
-      'remote Outback grassland',
-      'Tasmanian temperate forest',
-      'New Zealand native woodland',
-      'rocky Australian coastline',
-      'tropical wetlands of northern Australia'
-    ]
-  },
-
-  {
-    label: 'Arctic and Polar Wildlife',
-    species: [
-      'Polar Bear (Ursus maritimus)',
-      'Arctic Fox (Vulpes lagopus)',
-      'Arctic Wolf (Canis lupus arctos)',
-      'Reindeer (Rangifer tarandus)',
-      'Musk Ox (Ovibos moschatus)',
-      'Walrus (Odobenus rosmarus)',
-      'Ringed Seal (Pusa hispida)',
-      'Bearded Seal (Erignathus barbatus)',
-      'Arctic Hare (Lepus arcticus)',
-      'Snowy Owl (Bubo scandiacus)',
-      'Emperor Penguin (Aptenodytes forsteri)',
-      'Adelie Penguin (Pygoscelis adeliae)',
-      'Weddell Seal (Leptonychotes weddellii)',
-      'Leopard Seal (Hydrurga leptonyx)',
-      'Antarctic Fur Seal (Arctocephalus gazella)'
-    ],
-    behaviors: [
-      'walking across windswept snow',
-      'hunting along the edge of sea ice',
-      'running over a frozen tundra',
-      'resting on a floating ice floe',
-      'diving beneath icy ocean water',
-      'moving together across the snowy landscape',
-      'searching for food beside a frozen shoreline',
-      'sliding across smooth ice',
-      'standing against blowing snow',
-      'emerging from a snow-covered den'
-    ],
-    habitats: [
-      'Arctic tundra beneath a pale sky',
-      'frozen Arctic coastline',
-      'vast Greenland ice fields',
-      'Antarctic sea ice',
-      'snow-covered polar wilderness',
-      'remote Svalbard glaciers',
-      'wind-swept Antarctic shoreline',
-      'icy northern ocean'
-    ]
-  },
-
-  {
-    label: 'Desert and Dryland Wildlife',
-    species: [
-      'Dromedary Camel (Camelus dromedarius)',
-      'Bactrian Camel (Camelus bactrianus)',
-      'Fennec Fox (Vulpes zerda)',
-      'Sand Cat (Felis margarita)',
-      'Addax Antelope (Addax nasomaculatus)',
-      'Arabian Oryx (Oryx leucoryx)',
-      'Meerkat (Suricata suricatta)',
-      'Gila Monster (Heloderma suspectum)',
-      'Desert Tortoise (Gopherus agassizii)',
-      'Sidewinder Rattlesnake (Crotalus cerastes)',
-      'Jerboa (Dipodidae)',
-      'Dromedary Gazelle (Gazella dorcas)',
-      'Greater Roadrunner (Geococcyx californianus)',
-      'Secretary Bird (Sagittarius serpentarius)',
-      'Black-backed Jackal (Lupulella mesomelas)'
-    ],
-    behaviors: [
-      'walking across wind-sculpted dunes',
-      'searching for food among desert shrubs',
-      'running over sun-baked sand',
-      'hiding in the shade of a rocky outcrop',
-      'moving cautiously across dry terrain',
-      'digging a burrow in loose sand',
-      'drinking at a rare desert water source',
-      'stalking prey across a rocky plain',
-      'crossing the desert at dawn',
-      'emerging from shelter after sunset'
-    ],
-    habitats: [
-      'Sahara Desert dunes',
-      'Arabian Peninsula rocky desert',
-      'Namib Desert sand plains',
-      'Kalahari dry grassland',
-      'Mojave Desert scrubland',
-      'Australian desert wilderness',
-      'Sonoran Desert cactus landscape',
-      'remote semi-arid African plains'
-    ]
-  },
-
-  {
-    label: 'Marine and Coastal Wildlife',
-    species: [
-      'Blue Whale (Balaenoptera musculus)',
-      'Humpback Whale (Megaptera novaeangliae)',
-      'Orca (Orcinus orca)',
-      'Bottlenose Dolphin (Tursiops truncatus)',
-      'Great White Shark (Carcharodon carcharias)',
-      'Whale Shark (Rhincodon typus)',
-      'Green Sea Turtle (Chelonia mydas)',
-      'Loggerhead Sea Turtle (Caretta caretta)',
-      'Sea Otter (Enhydra lutris)',
-      'Harbor Seal (Phoca vitulina)',
-      'African Penguin (Spheniscus demersus)',
-      'Atlantic Puffin (Fratercula arctica)',
-      'Manta Ray (Mobula birostris)',
-      'Giant Pacific Octopus (Enteroctopus dofleini)',
-      'Saltwater Crocodile (Crocodylus porosus)'
-    ],
-    behaviors: [
-      'surfacing to breathe in open water',
-      'leaping through ocean spray',
-      'swimming gracefully beneath the waves',
-      'hunting naturally in coastal waters',
-      'diving beneath a breaking ocean swell',
-      'gliding above a coral reef',
-      'moving through a kelp forest',
-      'resting on a remote rocky shoreline',
-      'searching for food along the seabed',
-      'riding the current through clear blue water'
-    ],
-    habitats: [
-      'open Pacific Ocean',
-      'Atlantic coastal waters',
-      'tropical coral reef',
-      'kelp forests off the Pacific coast',
-      'remote rocky ocean shoreline',
-      'shallow tropical lagoon',
-      'cold North Atlantic waters',
-      'deep blue ocean beneath the surface'
-    ]
-  },
-
-  {
-    label: 'Birds of the World',
-    species: [
-      'Bald Eagle (Haliaeetus leucocephalus)',
-      'Golden Eagle (Aquila chrysaetos)',
-      'Harpy Eagle (Harpia harpyja)',
-      'Peregrine Falcon (Falco peregrinus)',
-      'Snowy Owl (Bubo scandiacus)',
-      'Scarlet Macaw (Ara macao)',
-      'Toucan (Ramphastos)',
-      'Shoebill (Balaeniceps rex)',
-      'Secretary Bird (Sagittarius serpentarius)',
-      'Flamingo (Phoenicopterus)',
-      'Great Hornbill (Buceros bicornis)',
-      'Blue-footed Booby (Sula nebouxii)',
-      'Kingfisher (Alcedinidae)',
-      'Andean Condor (Vultur gryphus)',
-      'Superb Bird of Paradise (Lophorina superba)'
-    ],
-    behaviors: [
-      'soaring on thermal currents above the landscape',
-      'diving toward water to catch a fish',
-      'perching on a branch and scanning the surroundings',
-      'displaying elaborate courtship feathers',
-      'gliding above rugged mountain cliffs',
-      'taking flight from a wetland',
-      'hunting quietly from an exposed perch',
-      'flapping through the forest canopy',
-      'walking slowly through shallow water',
-      'landing on a windswept rocky ledge'
-    ],
-    habitats: [
-      'remote mountain cliffs',
-      'tropical rainforest canopy',
-      'African freshwater wetlands',
-      'North American wilderness lake',
-      'South American cloud forest',
-      'coastal seabird colony',
-      'open grassland beneath a vast sky',
-      'misty forest at sunrise'
+    lighting: [
+      'bright natural daylight revealing shapes beneath the surface',
+      'warm golden-hour reflections across the water',
+      'soft overcast light with reduced surface glare',
+      'soft morning sunlight on gentle swells'
     ]
   }
 ];
 
 // ---------------------------------------------------------
-// LIGHTING
+// DRONE SHOTS
+// All keep a respectful distance and work on land, sea and air.
 // ---------------------------------------------------------
-const LIGHTING = [
-  'soft golden sunrise illuminating the landscape',
-  'warm sunset light casting long natural shadows',
-  'sunlight filtering through trees',
-  'soft diffused light on an overcast day',
-  'dramatic storm clouds with natural cinematic contrast',
-  'cool blue light before sunrise',
-  'misty dawn with atmospheric depth',
-  'bright midday sunlight with realistic shadows',
-  'gentle backlighting outlining fur and feathers',
-  'moonlight illuminating the nocturnal wilderness',
-  'rain falling under soft natural light',
-  'golden-hour light reflecting across water'
+const DRONE_SHOTS = [
+  'Wide cinematic aerial establishing shot',
+  'Slow ascending reveal of the surrounding habitat',
+  'Smooth parallel tracking shot from a respectful distance',
+  'High oblique aerial shot following the movement',
+  'Slow wide orbit at a safe distance',
+  'Wide lateral tracking shot with a distant horizon',
+  'Gradual pullback revealing the animals within their vast habitat',
+  'Slow high-altitude overhead tracking shot',
+  'Long-lens aerial follow shot with gentle parallax'
 ];
 
-// ---------------------------------------------------------
-// CAMERA AND CINEMATIC MODIFIERS
-// ---------------------------------------------------------
-const MODIFIERS = [
-  'professional wildlife documentary cinematography',
-  'low-angle ground-level wildlife shot',
-  'slow-motion capture of natural movement',
-  'long-lens telephoto wildlife photography',
-  'smooth cinematic tracking shot',
-  'macro close-up revealing natural fur and skin textures',
-  'wide establishing shot of the animal in its habitat',
-  'shallow depth of field with a naturally sharp subject',
-  'camera positioned at the animal eye level',
-  'steady observational documentary camera',
-  'close-up portrait with detailed natural eye reflections',
-  'slow camera push-in toward the animal',
-  'silhouette shot against the natural landscape',
-  'water-level tracking shot',
-  'distant aerial landscape shot with animals visible below'
+const CAMERA_MODIFIERS = [
+  'smooth stabilized drone footage',
+  'slow cinematic camera movement',
+  'realistic aerial perspective and natural parallax',
+  'precise gimbal stabilization',
+  'gradual acceleration and deceleration',
+  'natural motion blur consistent with movement',
+  'long-lens compression from a distant vantage point',
+  'continuous single-take aerial cinematography',
+  'sharp focus held on the animals',
+  'natural depth of field appropriate for aerial footage',
+  'carefully composed leading lines',
+  'clear animal silhouettes against the background'
 ];
 
-// ---------------------------------------------------------
-// VISUAL ENHANCERS
-// ---------------------------------------------------------
 const ENHANCERS = [
-  'photorealistic wildlife documentary',
-  'highly detailed natural fur, feathers, scales and skin',
-  'realistic animal anatomy and proportions',
-  'natural animal movement and authentic behavior',
-  'cinematic color grading with true-to-life colors',
-  'realistic environmental textures',
-  'immersive natural atmosphere',
-  'subtle atmospheric haze and depth',
-  'physically realistic lighting and shadows',
-  'lifelike eyes and natural reflections',
-  'authentic wilderness documentary aesthetic',
-  'detailed natural habitat and vegetation',
-  'realistic water, dust, snow or foliage movement',
-  'no artificial-looking textures',
-  'naturalistic cinematic composition'
+  'photorealistic wildlife detail',
+  'documentary-quality nature cinematography',
+  'cinematic color grading',
+  'realistic fur, feather or skin texture',
+  'physically plausible sunlight and shadows',
+  'natural atmospheric perspective',
+  'realistic environmental detail',
+  'accurate natural colors without excessive saturation',
+  'lifelike body movement and weight',
+  'immersive sense of scale',
+  'natural highlight roll-off'
 ];
 
-// ---------------------------------------------------------
-// NEGATIVE PROMPT
-// ---------------------------------------------------------
-const NEGATIVE_PROMPT = [
-  'cartoon',
-  'animation',
-  'illustration',
-  'fantasy creatures',
-  'unnatural anatomy',
-  'extra limbs',
-  'duplicated animals',
-  'deformed faces',
-  'unnatural movement',
-  'plastic-looking fur',
-  'oversaturated colors',
-  'text',
-  'watermarks',
-  'logos',
-  'cages',
-  'zoos',
-  'human interference',
-  'unnatural interaction between species'
+// Anatomy and behavior rules are always included
+const CORE_QUALITY_RULES = [
+  'anatomically correct animals with the correct number of limbs, wings or fins',
+  'consistent animal count, size and markings with no morphing or duplication',
+  'natural undisturbed behavior with no reaction to the camera'
+];
+
+const EXTRA_QUALITY_RULES = [
+  'no text, subtitles, logos or watermarks',
+  'no cartoon styling or artificial CGI appearance',
+  'no humans, vehicles, fences or man-made structures',
+  'no sudden camera jumps or erratic movement',
+  'no sliding feet or floating bodies',
+  'no flickering or inconsistent geometry',
+  'no excessive sharpening or oversaturated colors',
+  'no graphic injury or gore'
 ];
 
 // ---------------------------------------------------------
@@ -534,72 +281,59 @@ const NEGATIVE_PROMPT = [
 const getRandom = (arr) =>
   arr[Math.floor(Math.random() * arr.length)];
 
-const pickN = (arr, n) => {
-  const copy = [...arr];
-
-  for (let i = copy.length - 1; i > 0; i--) {
+// Fisher-Yates shuffle (unbiased)
+const shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    [a[i], a[j]] = [a[j], a[i]];
   }
-
-  return copy.slice(0, Math.min(n, copy.length));
+  return a;
 };
+
+const pickN = (arr, n) => shuffle(arr).slice(0, n);
+
+// Every animal is used once before any animal repeats
+const ALL_ANIMALS = ECOLOGICAL_GROUPS.flatMap((group) =>
+  group.species.map((spec) => ({ group, spec }))
+);
+
+const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ---------------------------------------------------------
+// TITLE HASHTAG GENERATOR
+// 3 hashtags: #Wildlife + animal + habitat
+// ---------------------------------------------------------
+const createTitleWithHashtags = (spec, group) =>
+  `${capitalize(spec.name)} #Wildlife ${spec.tag} ${group.habitatTag}`;
 
 // ---------------------------------------------------------
 // GENERATOR
 // ---------------------------------------------------------
-const generateWorldwideBatch = (count = 25) => {
-  const shots = [];
+const generateDroneBatch = (count = 8) => {
+  const results = [];
+  let deck = [];
 
   for (let i = 0; i < count; i++) {
-    const group = getRandom(ECOLOGICAL_GROUPS);
-    const species = getRandom(group.species);
-    const behavior = getRandom(group.behaviors);
-    const habitat = getRandom(group.habitats);
-    const lighting = getRandom(LIGHTING);
-    const camera = pickN(MODIFIERS, 3);
-    const enhancers = pickN(ENHANCERS, 4);
+    if (deck.length === 0) deck = shuffle(ALL_ANIMALS);
+    const { group, spec } = deck.pop();
 
     const prompt = [
-      'WILDLIFE CINEMATIC VIDEO',
-      `SPECIES: ${species}`,
-      `ECOLOGICAL GROUP: ${group.label}`,
-      `BEHAVIOR: ${behavior}`,
-      `HABITAT: ${habitat}`,
-      `LIGHTING: ${lighting}`,
-      `CAMERA: ${camera.join(', ')}`,
-      `VISUAL STYLE: ${enhancers.join(', ')}`,
-      'REALISM: anatomically accurate animal, natural movement, believable environmental interaction, authentic wildlife documentary footage',
-      'CONTINUITY: one consistent animal subject, stable anatomy, coherent movement, realistic environmental physics',
-      'ENVIRONMENT: wild natural habitat, no captivity, no human-made objects unless naturally present in the environment',
-      'AUDIO: authentic environmental ambience, natural wind, water, vegetation and appropriate animal calls; no narration or music',
-      `NEGATIVE: ${NEGATIVE_PROMPT.join(', ')}`
-    ].join(' - ');
+      'CINEMATIC WILDLIFE VIDEO',
+      `SUBJECT: wild ${spec.name}`,
+      `ENVIRONMENT: ${getRandom(group.habitats)}`,
+      `ANIMAL ACTION: ${getRandom(group.behaviors)}`,
+      `LIGHTING AND WEATHER: ${getRandom(group.lighting)}`,
+      `CAMERA CHARACTERISTICS: ${pickN(CAMERA_MODIFIERS, 3).join(', ')}`,
+      `VISUAL STYLE: ${pickN(ENHANCERS, 3).join(', ')}`,
+      'AUDIO: natural environmental and animal sounds appropriate to the scene, with no noise, narration or music'
+    ].join(' | ');
 
-    shots.push({
-      in_frame_still_prompt: prompt
+    results.push({
+      description: prompt,
+      title: createTitleWithHashtags(spec, group)
     });
   }
 
-  return JSON.stringify({ shots }, null, 2);
+  return results;
 };
-
-// ---------------------------------------------------------
-// EXECUTION
-// ---------------------------------------------------------
-const args = process.argv.slice(2);
-const parsedCount = Number.parseInt(args[0], 10);
-const count = Number.isInteger(parsedCount) && parsedCount > 0
-  ? parsedCount
-  : 25;
-
-const outputPath = path.join(process.cwd(), 'matrix.json');
-const output = generateWorldwideBatch(count);
-
-// Validate generated JSON before writing.
-JSON.parse(output);
-
-fs.writeFileSync(outputPath, output, { encoding: 'utf8' });
-
-console.log(`🌍 Generated ${count} worldwide wildlife prompts successfully.`);
-console.log(`📁 Output: ${outputPath}`);

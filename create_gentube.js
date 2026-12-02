@@ -4,40 +4,20 @@ const StealthPlugin = require('puppeteer-extra-plugin-stealth');
 const fs = require('fs');
 const path = require('path');
 const { getBrowser, safeRun, TIMEOUT } = require('./browser');
-const {downloadDir} = require('./environment');
+const { downloadDir, filepath, waitForKeypress, waitTime, blocks, projectFile } = require('./environment');
+const matrix = require('./' + projectFile);
+
 puppeteer.use(StealthPlugin());
 
-const URL = 'https://www.gentube.app/create-together/k17e0enegvgsec6fy4epj16zrx8d9w78?creating=1';
+const URL = 'https://www.gentube.app/create';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-// Wait for any key to be pressed in the terminal
-function waitForKeypress() {
-    return new Promise(resolve => {
-        console.log('\nWebsite loaded. Press any key to start...');
-
-        if (process.stdin.isTTY) {
-            process.stdin.setRawMode(true);
-        }
-
-        process.stdin.resume();
-
-        process.stdin.once('data', () => {
-            if (process.stdin.isTTY) {
-                process.stdin.setRawMode(false);
-            }
-
-            process.stdin.pause();
-            resolve();
-        });
-    });
-}
 
 (async () => {
 
     const browser = await getBrowser();
 
-    const matrix = require('./matrix.json');
+    const matrix = require('./' + projectFile);
 
     //const page = await browser.newPage();
     const pages = await browser.pages();
@@ -51,7 +31,7 @@ function waitForKeypress() {
     }
 
     // Save DATA URI image ONLY
-    async function saveDataImage(src) {
+    async function saveDataImage(src,title) {
 
         const match = src.match(/^data:(image\/[\w.+-]+);base64,(.*)$/);
 
@@ -62,7 +42,7 @@ function waitForKeypress() {
 
         const buffer = Buffer.from(base64, 'base64');
 
-        const filename = `dataimg_${Date.now()}.${ext}`;
+        const filename = `${title}.${ext}`;
         const filepath = path.join(downloadDir, filename);
 
         fs.writeFileSync(filepath, buffer);
@@ -91,18 +71,15 @@ function waitForKeypress() {
 
     console.log('[NAVIGATION] URL:', page.url());
 
-    // Allow the application to render
-    await sleep(2000);
-
     // WAIT FOR KEY BEFORE STARTING
     await waitForKeypress();
 
-    console.log('Total prompts:', matrix.shots.length);
+    console.log('Total prompts:', matrix.length);
 
     // MAIN LOOP
-    for (let i = 0; i < matrix.shots.length; i++) {
+    for (let i = 0; i < matrix.length; i++) {
 
-        console.log(`\nProcessing prompt ${i + 1}/${matrix.shots.length}`);
+        console.log(`\nProcessing prompt ${i + 1}/${matrix.length}`);
 
         const success = await safeRun(`Prompt ${i + 1}`, async () => {
 
@@ -114,7 +91,7 @@ function waitForKeypress() {
             });
 
             const text = JSON.stringify(
-                matrix.shots[i].in_frame_still_prompt
+                matrix[i]
             );
 
             console.log(text);
@@ -122,6 +99,12 @@ function waitForKeypress() {
             // Fill textarea
             await page.locator(textareaSelector).fill(text);
             await page.keyboard.press('Enter');// Wait for image generation
+            await page.waitForSelector('button[aria-label="Create"]', { visible: true });
+
+            await page.click('button[aria-label="Create"]');
+
+            console.log('Create button clicked');
+
             await sleep(10000);
 
             // Capture largest data:image
@@ -148,7 +131,7 @@ function waitForKeypress() {
                     b.size > a.size ? b : a
                 );
 
-                await saveDataImage(largest.src);
+                await saveDataImage(largest.src,matrix[i].title);
             }
 
             // Clear button
@@ -170,6 +153,11 @@ function waitForKeypress() {
     }
 
     console.log('\n[COMPLETE] All prompts processed.');
+    console.log('[BROWSER] Disconnecting Puppeteer...');
+
+    await browser.disconnect();
+
+    console.log('[EXIT] Script finished.');
 
 })().catch(error => {
     console.error('[FATAL]', error);
