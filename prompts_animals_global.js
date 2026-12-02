@@ -337,3 +337,38 @@ const generateDroneBatch = (count = 8) => {
 
   return results;
 };
+
+
+// ---------------------------------------------------------
+// EXECUTION
+// ---------------------------------------------------------
+const args = process.argv.slice(2);
+const parsedCount = Number.parseInt(args[0], 10);
+
+const count = Number.isFinite(parsedCount) && parsedCount > 0
+  ? Math.min(parsedCount, 10000)
+  : 25;
+
+const generatedPrompts = generateDroneBatch(
+  Math.max(count, 8)
+);
+
+// YouTube output uses the requested count.
+const youtubePrompts = generatedPrompts.slice(0, count);
+
+// Build JSON.
+const youtubeOutput = JSON.stringify(
+  youtubePrompts,
+  null,
+  2
+);
+
+// Validate both files before writing.
+JSON.parse(youtubeOutput);
+
+// Write YouTube JSON.
+fs.writeFileSync(
+  'matrix.json',
+  youtubeOutput,
+  { encoding: 'utf8' }
+);
